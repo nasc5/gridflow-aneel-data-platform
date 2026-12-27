@@ -5,7 +5,18 @@ from fastapi import FastAPI, HTTPException, Query
 ROOT=Path(__file__).resolve().parents[1]; DB=ROOT/'data/gridflow.sqlite3'
 app=FastAPI(title='GridFlow API',version='1.0.0')
 @app.get('/health')
-def health(): return {'status':'ok','database_exists':DB.exists()}
+def health(): return {'status':'ok','service':'gridflow'}
+
+@app.get('/ready')
+def readiness():
+    if not DB.exists(): raise HTTPException(503,'Banco de dados ainda não foi preparado')
+    try:
+        with closing(sqlite3.connect(DB)) as con:
+            con.execute('select 1').fetchone()
+            con.execute('select count(*) from gd_projects').fetchone()
+    except sqlite3.Error as exc:
+        raise HTTPException(503,'Banco de dados indisponível ou sem tabela gd_projects') from exc
+    return {'status':'ready'}
 @app.get('/summary')
 def summary():
     if not DB.exists(): raise HTTPException(503,'Execute o pipeline antes de consultar')
