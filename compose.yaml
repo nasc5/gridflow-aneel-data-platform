@@ -4,5 +4,5 @@ services:
     ports:
       - "127.0.0.1:8012:8012"
     volumes:
-      - ./data:/app/projects/gridflow/data
+      - ./projects/gridflow/data:/app/projects/gridflow/data
     restart: unless-stopped
