@@ -23,8 +23,9 @@ def _open_https(url: str, timeout: int):
         url,
         headers={"User-Agent": "GridFlow-Portfolio/1.0 (open-data research)"},
     )
-    # nosec B310: scheme and authority are validated above; TLS uses the default trust store.
-    return urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context())
+    return urllib.request.urlopen(  # nosec B310
+        req, timeout=timeout, context=ssl.create_default_context()
+    )
 
 
 def fetch(url, timeout=120):
