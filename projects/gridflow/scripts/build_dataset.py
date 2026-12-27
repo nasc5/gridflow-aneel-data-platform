@@ -10,19 +10,34 @@ sys.path.insert(0, str(REPO_ROOT))
 from projects.gridflow.app.pipeline import normalize_frame, save_serving  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT=Path(__file__).resolve().parents[1]
+
+
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--input',default=None); args=p.parse_args()
-    source=Path(args.input) if args.input else (ROOT/'data/raw/aneel_gd.csv')
-    if not source.exists(): raise SystemExit(f'Arquivo não encontrado: {source}. Execute fetch_aneel.py ou informe --input.')
-    if source.suffix.lower()=='.parquet': df=pd.read_parquet(source)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", default=None)
+    args = parser.parse_args()
+    source = Path(args.input) if args.input else ROOT / "data/raw/aneel_gd.csv"
+    if not source.exists():
+        raise SystemExit(
+            f"Arquivo não encontrado: {source}. Execute fetch_aneel.py ou informe --input."
+        )
+    if source.suffix.lower() == ".parquet":
+        df = pd.read_parquet(source)
     else:
-        try: df=pd.read_csv(source,sep=None,engine='python',encoding='utf-8')
-        except UnicodeDecodeError: df=pd.read_csv(source,sep=None,engine='python',encoding='latin-1')
-    clean,report=normalize_frame(df)
-    out=ROOT/'data/processed'; out.mkdir(parents=True,exist_ok=True)
-    clean.to_csv(out/'gd_projects.csv',index=False)
-    (out/'quality_report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
-    save_serving(clean,ROOT/'data/gridflow.sqlite3')
-    print(json.dumps(report,ensure_ascii=False,indent=2))
-if __name__=='__main__': main()
+        try:
+            df = pd.read_csv(source, sep=None, engine="python", encoding="utf-8")
+        except UnicodeDecodeError:
+            df = pd.read_csv(source, sep=None, engine="python", encoding="latin-1")
+    clean, report = normalize_frame(df)
+    output = ROOT / "data/processed"
+    output.mkdir(parents=True, exist_ok=True)
+    clean.to_csv(output / "gd_projects.csv", index=False)
+    (output / "quality_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    save_serving(clean, ROOT / "data/gridflow.sqlite3")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
