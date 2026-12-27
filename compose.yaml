@@ -1,0 +1,10 @@
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8012:8012"
+    volumes:
+      - gridflow_data:/app/projects/gridflow/data
+    restart: unless-stopped
+volumes:
+  gridflow_data:
