@@ -1,6 +1,9 @@
 from __future__ import annotations
-import hashlib, os
+
+import hashlib
+import os
 from pathlib import Path
+
 import boto3
 ROOT=Path(__file__).resolve().parents[1]
 def sha256(path:Path)->str:
