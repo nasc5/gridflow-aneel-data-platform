@@ -1,6 +1,7 @@
-from pathlib import Path
 import sqlite3
 from contextlib import closing
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException, Query
 ROOT=Path(__file__).resolve().parents[1]; DB=ROOT/'data/gridflow.sqlite3'
 app=FastAPI(title='GridFlow API',version='1.0.0')
