@@ -1,5 +1,9 @@
 from __future__ import annotations
-import json, hashlib, urllib.request, zipfile
+
+import hashlib
+import json
+import urllib.request
+import zipfile
 from pathlib import Path
 PACKAGE='relacao-de-empreendimentos-de-geracao-distribuida'
 API='https://dadosabertos.aneel.gov.br/api/3/action/package_show?id='+PACKAGE
