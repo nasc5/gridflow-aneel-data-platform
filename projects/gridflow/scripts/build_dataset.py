@@ -1,9 +1,15 @@
+import argparse
+import json
+import sys
 from pathlib import Path
-import argparse, json, sys
+
 import pandas as pd
-REPO_ROOT=Path(__file__).resolve().parents[3]
-sys.path.insert(0,str(REPO_ROOT))
-from projects.gridflow.app.pipeline import normalize_frame,save_serving
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO_ROOT))
+from projects.gridflow.app.pipeline import normalize_frame, save_serving  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
 ROOT=Path(__file__).resolve().parents[1]
 def main():
     p=argparse.ArgumentParser(); p.add_argument('--input',default=None); args=p.parse_args()
