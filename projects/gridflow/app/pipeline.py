@@ -1,9 +1,11 @@
 from __future__ import annotations
-import re, sqlite3
+
+import re
+import sqlite3
 from contextlib import closing
 from pathlib import Path
-import pandas as pd
 
+import pandas as pd
 ALIASES={
  "project_id":["CodEmpreendimento","project_id","codigoempreendimento"],
  "reference_month":["AnmPeriodoReferencia","reference_month","periodo_referencia"],
