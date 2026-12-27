@@ -7,7 +7,7 @@ import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
-from projects.gridflow.app.pipeline import normalize_frame, save_serving  # noqa: E402
+from projects.gridflow.app.pipeline import normalize_frame, save_serving
 
 ROOT = Path(__file__).resolve().parents[1]
 
