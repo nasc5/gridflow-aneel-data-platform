@@ -5,6 +5,7 @@ import json
 import urllib.request
 import zipfile
 from pathlib import Path
+
 PACKAGE='relacao-de-empreendimentos-de-geracao-distribuida'
 API='https://dadosabertos.aneel.gov.br/api/3/action/package_show?id='+PACKAGE
 ROOT=Path(__file__).resolve().parents[1]; RAW=ROOT/'data'/'raw'; RAW.mkdir(parents=True,exist_ok=True)
