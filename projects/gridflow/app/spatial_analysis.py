@@ -44,7 +44,7 @@ def morans_i(
     w = _spatial_weights(coordinates, k_neighbors)
     if x.size != w.shape[0] or not np.isfinite(x).all():
         raise ValueError("values must be finite and match the coordinate count")
-    if permutations < 99:
+    if isinstance(permutations, bool) or not isinstance(permutations, int) or permutations < 99:
         raise ValueError("permutations must be >= 99")
     z = x - x.mean()
     denominator = float(np.dot(z, z))
@@ -100,12 +100,13 @@ def local_morans_i(
     rng = np.random.default_rng(random_state)
     p_values = np.empty(n, dtype=float)
     for i in range(n):
-        neighbor_count = int(np.count_nonzero(w[i]))
+        neighbor_indices = np.flatnonzero(w[i])
+        neighbor_weights = w[i, neighbor_indices]
         pool = np.delete(z, i)
         simulated = np.empty(permutations, dtype=float)
         for j in range(permutations):
-            sampled = rng.choice(pool, size=neighbor_count, replace=False)
-            simulated[j] = z[i] * float(np.mean(sampled))
+            sampled = rng.choice(pool, size=neighbor_indices.size, replace=False)
+            simulated[j] = z[i] * float(np.dot(neighbor_weights, sampled))
         p_values[i] = (1 + np.count_nonzero(np.abs(simulated) >= abs(observed[i]))) / (permutations + 1)
 
     order = np.argsort(p_values)
