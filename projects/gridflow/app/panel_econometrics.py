@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from scipy.stats import norm
+import math
 
 
 def two_way_fixed_effects(
@@ -80,7 +80,7 @@ def two_way_fixed_effects(
             "coefficient": float(beta[index]),
             "clustered_standard_error": se,
             "z_statistic": statistic,
-            "p_value_normal_approx": float(2 * norm.sf(abs(statistic))),
+            "p_value_normal_approx": float(math.erfc(abs(statistic) / math.sqrt(2.0))),
         }
     return {
         "n_observations": n,
