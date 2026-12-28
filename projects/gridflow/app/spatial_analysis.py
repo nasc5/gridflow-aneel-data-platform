@@ -142,7 +142,8 @@ def concentration_index(
     if group_col not in frame or value_col not in frame:
         raise ValueError("group_col and value_col must exist in the input")
     values = pd.to_numeric(frame[value_col], errors="coerce")
-    if values.isna().any() or (values < 0).any():
+    numeric_values = values.to_numpy(dtype=float)
+    if values.isna().any() or not np.isfinite(numeric_values).all() or (numeric_values < 0).any():
         raise ValueError("values must be finite, numeric and non-negative")
     totals = frame.assign(_value=values).groupby(group_col, dropna=False)["_value"].sum()
     grand_total = float(totals.sum())
