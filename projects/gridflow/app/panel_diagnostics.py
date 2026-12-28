@@ -49,8 +49,8 @@ def panel_structure_report(
         }
     rates = [item["coverage_rate"] for item in coverage.values()]
     return {
-        "n_rows": int(len(frame)),
-        "n_valid_key_rows": int(len(valid)),
+        "n_rows": len(frame),
+        "n_valid_key_rows": len(valid),
         "n_entities": len(entities),
         "n_periods": len(periods),
         "null_key_rows": null_key_rows,
