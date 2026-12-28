@@ -42,3 +42,8 @@ Os resultados são exploratórios e não demonstram causalidade. Consulte
 docs/SPATIAL_ANALYSIS_PROTOCOL.md. Capacidade instalada não equivale a geração,
 consumo ou acesso domiciliar; o mês de referência é o snapshot publicado, não
 a data original de conexão. Não há resultados empíricos alegados nesta etapa.
+
+
+## Econometria de dados em painel
+
+O módulo `projects/gridflow/app/panel_econometrics.py` estima regressões com efeitos fixos de município e período e erros-padrão clusterizados por município. É uma ferramenta exploratória de associação, não uma estratégia causal automática. Consulte `docs/PANEL_ECONOMETRICS_PROTOCOL.md` para hipóteses, limitações com poucos clusters e requisitos de preparação da base.
