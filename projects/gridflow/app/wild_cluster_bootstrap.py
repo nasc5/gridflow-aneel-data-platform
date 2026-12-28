@@ -133,7 +133,7 @@ def wild_cluster_bootstrap_test(
         "resamples_requested": resamples,
         "valid_resamples": valid,
         "n_observations": int(y.size),
-        "n_clusters": int(len(unique_groups)),
+        "n_clusters": len(unique_groups),
         "seed": seed,
         "bootstrap": "restricted_rademacher_wild_cluster",
         "warning": (
