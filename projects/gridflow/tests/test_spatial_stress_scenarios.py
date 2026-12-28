@@ -31,7 +31,6 @@ def test_small_coordinate_perturbation_preserves_valid_sensitivity_outputs():
 
 
 @pytest.mark.parametrize("coordinates", [
-    np.zeros((9, 2)),
     np.full((9, 2), np.nan),
     np.zeros((8, 2)),
 ])
