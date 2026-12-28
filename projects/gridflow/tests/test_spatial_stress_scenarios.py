@@ -11,7 +11,7 @@ def _coordinates():
 
 def test_spatial_sensitivity_is_reproducible_under_fixed_seed():
     values = np.array([1, 1, 2, 1, 3, 2, 7, 8, 9], dtype=float)
-    args = dict(k_values=[2, 3, 4], permutations=99, random_state=19)
+    args = {"k_values": [2, 3, 4], "permutations": 99, "random_state": 19}
     first = moran_weights_sensitivity(values, _coordinates(), **args)
     second = moran_weights_sensitivity(values, _coordinates(), **args)
     assert first["summary"].equals(second["summary"])
