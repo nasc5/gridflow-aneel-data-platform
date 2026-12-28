@@ -51,6 +51,12 @@ def test_hhi_and_normalized_hhi():
     assert result["normalized_hhi"] == pytest.approx(0.0)
 
 
+def test_hhi_rejects_infinite_values():
+    frame = pd.DataFrame({"state": ["PB", "PE"], "capacity": [10.0, np.inf]})
+    with pytest.raises(ValueError, match="finite"):
+        concentration_index(frame, group_col="state", value_col="capacity")
+
+
 def test_hhi_rejects_negative_values():
     frame = pd.DataFrame({"state": ["PB"], "capacity": [-1]})
     with pytest.raises(ValueError, match="non-negative"):
