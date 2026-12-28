@@ -52,3 +52,11 @@ Compare alternative defensible spatial weights, specifications and sample defini
 ## Interpretation limits
 
 Spatial clustering does not prove spillovers or causal diffusion. Snapshot differences do not by themselves measure gross installations. Conclusions must remain within the coverage and semantics of the source data.
+
+## 8. Sensitivity to spatial weights
+
+A k-nearest-neighbor graph is a modelling choice, not a neutral representation of geography. Repeat global Moran and local Moran/LISA calculations over a pre-specified, substantively plausible set of k values. Keep the coordinate reference, observations, variable definition, permutation count, random seed and multiple-testing family fixed across specifications.
+
+The `moran_weights_sensitivity` utility reports, for each k, global Moran's I and its permutation p-value, the number/fraction of BH-significant local locations, and pairwise local-quadrant agreement and Jaccard overlap of significant-location sets. These pairwise measures are descriptive stability diagnostics, not additional hypothesis tests.
+
+Choose the primary weights specification on substantive grounds before interpreting results. Report all sensitivity specifications, including those that weaken or reverse the apparent pattern. A high agreement score does not prove that the chosen graph is geographically correct; low agreement indicates that local conclusions are sensitive to the weights choice. The analysis uses Euclidean distances on supplied coordinates, so coordinates must share a suitable projected coordinate reference system; raw longitude/latitude degrees should not be treated as planar distances without justification.
