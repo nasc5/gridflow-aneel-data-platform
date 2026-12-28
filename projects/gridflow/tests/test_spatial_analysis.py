@@ -61,3 +61,14 @@ def test_hhi_rejects_negative_values():
     frame = pd.DataFrame({"state": ["PB"], "capacity": [-1]})
     with pytest.raises(ValueError, match="non-negative"):
         concentration_index(frame, group_col="state", value_col="capacity")
+
+def test_local_moran_permutation_results_are_reproducible():
+    values = [1, 1, 1, 1, 2, 2, 8, 8, 8]
+    first = local_morans_i(values, sample_coordinates(), k_neighbors=3, permutations=99)
+    second = local_morans_i(values, sample_coordinates(), k_neighbors=3, permutations=99)
+    pd.testing.assert_frame_equal(first, second)
+
+
+def test_moran_rejects_boolean_permutation_count():
+    with pytest.raises(ValueError, match="permutations"):
+        morans_i([1, 2, 3, 4, 5, 6, 7, 8, 9], sample_coordinates(), permutations=True)
