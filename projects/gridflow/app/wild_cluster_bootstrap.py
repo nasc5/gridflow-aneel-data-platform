@@ -13,7 +13,9 @@ def _cluster_ols(
     n, k = design.shape
     groups = np.unique(clusters)
     if len(groups) < 2 or n <= k:
-        raise ValueError("Need more observations than regressors and at least two clusters")
+        raise ValueError(
+            "Need more observations than regressors and at least two clusters"
+        )
     beta, _, rank, _ = np.linalg.lstsq(design, outcome, rcond=None)
     if rank != k:
         raise ValueError("Design matrix must have full column rank")
@@ -106,7 +108,9 @@ def wild_cluster_bootstrap_test(
     valid = 0
     for _ in range(resamples):
         weights = rng.choice(np.array([-1.0, 1.0]), size=len(unique_groups))
-        weight_by_cluster = dict(zip(unique_groups.tolist(), weights.tolist(), strict=True))
+        weight_by_cluster = dict(
+            zip(unique_groups.tolist(), weights.tolist(), strict=True)
+        )
         bootstrap_y = fitted_null + restricted_residual * np.array(
             [weight_by_cluster[value] for value in group]
         )
@@ -122,7 +126,9 @@ def wild_cluster_bootstrap_test(
         extreme += int(abs(statistic) >= abs(observed_t))
 
     if valid < max(100, math.ceil(0.9 * resamples)):
-        raise ValueError("Too many invalid bootstrap draws; inspect model specification")
+        raise ValueError(
+            "Too many invalid bootstrap draws; inspect model specification"
+        )
     return {
         "coefficient_index": coefficient_index,
         "estimate": float(beta[coefficient_index]),
