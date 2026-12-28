@@ -53,7 +53,6 @@ def leave_one_cluster_out(
     for name, rows in estimates.items():
         values = [row["coefficient"] for row in rows]
         baseline = full["coefficients"][name]["coefficient"]
-        signs = {1 if value > 0 else -1 if value < 0 else 0 for value in values}
         summary[name] = {
             "baseline_coefficient": baseline,
             "successful_refits": len(values),
