@@ -162,3 +162,88 @@ def concentration_index(
         "total": grand_total,
         "group_shares": shares.sort_values(ascending=False).to_dict(),
     }
+
+
+def moran_weights_sensitivity(
+    values: Any,
+    coordinates: Any,
+    *,
+    k_values: list[int],
+    permutations: int = 999,
+    random_state: int = 42,
+    labels: list[str] | None = None,
+    significance_level: float = 0.05,
+) -> dict[str, Any]:
+    """Assess global and local Moran sensitivity across k-nearest-neighbor graphs.
+
+    Each specification rebuilds the symmetrized, row-standardized kNN weights.
+    Local cluster agreement is descriptive and is not a substitute for spatial
+    inference under a pre-specified weights matrix.
+    """
+    x = np.asarray(values, dtype=float).reshape(-1)
+    coords = np.asarray(coordinates, dtype=float)
+    if coords.ndim != 2 or coords.shape[0] != x.size:
+        raise ValueError("coordinates and values must have matching observations")
+    if not np.isfinite(x).all():
+        raise ValueError("values must be finite")
+    if not isinstance(k_values, list) or len(k_values) < 2:
+        raise ValueError("k_values must contain at least two specifications")
+    if any(isinstance(k, bool) or not isinstance(k, int) for k in k_values):
+        raise ValueError("each k value must be an integer")
+    if len(set(k_values)) != len(k_values):
+        raise ValueError("k_values must be unique")
+    if any(k < 1 or k >= x.size for k in k_values):
+        raise ValueError("each k must be between 1 and n-1")
+    if not 0 < significance_level < 1:
+        raise ValueError("significance_level must be between 0 and 1")
+    if labels is not None and len(labels) != x.size:
+        raise ValueError("labels length must match values")
+
+    local_results: dict[int, pd.DataFrame] = {}
+    summary: list[dict[str, Any]] = []
+    for k in k_values:
+        global_result = morans_i(
+            x, coords, k_neighbors=k, permutations=permutations,
+            random_state=random_state,
+        )
+        local_result = local_morans_i(
+            x, coords, labels=labels, k_neighbors=k,
+            permutations=permutations, random_state=random_state,
+        )
+        local_results[k] = local_result
+        significant = local_result["p_value_bh"] <= significance_level
+        summary.append({
+            "k_neighbors": k,
+            "morans_i": global_result["morans_i"],
+            "global_p_value": global_result["p_value_two_sided"],
+            "significant_local_count": int(significant.sum()),
+            "significant_local_fraction": float(significant.mean()),
+        })
+
+    pairwise: list[dict[str, Any]] = []
+    for index, k_left in enumerate(k_values):
+        left = local_results[k_left]
+        left_sig = left["p_value_bh"].to_numpy() <= significance_level
+        left_quad = left["quadrant"].to_numpy()
+        for k_right in k_values[index + 1:]:
+            right = local_results[k_right]
+            right_sig = right["p_value_bh"].to_numpy() <= significance_level
+            right_quad = right["quadrant"].to_numpy()
+            union = int(np.logical_or(left_sig, right_sig).sum())
+            intersection = int(np.logical_and(left_sig, right_sig).sum())
+            pairwise.append({
+                "k_left": k_left,
+                "k_right": k_right,
+                "quadrant_agreement": float(np.mean(left_quad == right_quad)),
+                "significant_set_jaccard": (
+                    1.0 if union == 0 else float(intersection / union)
+                ),
+            })
+    return {
+        "summary": pd.DataFrame(summary),
+        "pairwise_stability": pd.DataFrame(pairwise),
+        "local_results": local_results,
+        "significance_level": float(significance_level),
+        "permutations": permutations,
+        "random_state": random_state,
+    }
