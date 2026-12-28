@@ -72,3 +72,47 @@ def test_local_moran_permutation_results_are_reproducible():
 def test_moran_rejects_boolean_permutation_count():
     with pytest.raises(ValueError, match="permutations"):
         morans_i([1, 2, 3, 4, 5, 6, 7, 8, 9], sample_coordinates(), permutations=True)
+
+
+def test_moran_weights_sensitivity_reports_global_and_local_stability():
+    from projects.gridflow.app.spatial_analysis import moran_weights_sensitivity
+
+    result = moran_weights_sensitivity(
+        [1, 1, 1, 1, 2, 2, 8, 8, 8],
+        sample_coordinates(),
+        k_values=[2, 3, 4],
+        permutations=99,
+        labels=[f"m{i}" for i in range(9)],
+    )
+    assert result["summary"]["k_neighbors"].tolist() == [2, 3, 4]
+    assert len(result["pairwise_stability"]) == 3
+    assert result["summary"]["morans_i"].between(-1, 1).all()
+    assert result["pairwise_stability"]["quadrant_agreement"].between(0, 1).all()
+    assert result["pairwise_stability"]["significant_set_jaccard"].between(0, 1).all()
+    assert set(result["local_results"]) == {2, 3, 4}
+
+
+@pytest.mark.parametrize("k_values", [[2], [2, 2], [0, 3], [2, True]])
+def test_moran_weights_sensitivity_rejects_invalid_k_values(k_values):
+    from projects.gridflow.app.spatial_analysis import moran_weights_sensitivity
+
+    with pytest.raises(ValueError):
+        moran_weights_sensitivity(
+            np.arange(9, dtype=float),
+            sample_coordinates(),
+            k_values=k_values,
+            permutations=99,
+        )
+
+
+def test_moran_weights_sensitivity_rejects_invalid_significance_level():
+    from projects.gridflow.app.spatial_analysis import moran_weights_sensitivity
+
+    with pytest.raises(ValueError, match="significance_level"):
+        moran_weights_sensitivity(
+            np.arange(9, dtype=float),
+            sample_coordinates(),
+            k_values=[2, 3],
+            permutations=99,
+            significance_level=1.0,
+        )
