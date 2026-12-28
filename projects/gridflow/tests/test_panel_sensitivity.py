@@ -9,7 +9,7 @@ def _panel():
     rows = []
     for entity in range(6):
         for period in range(4):
-            x = float(period + entity / 3)
+            x = float((period + 1) * (entity + 1))
             rows.append({
                 "entity": entity, "period": period, "x": x,
                 "y": 2.0 * x + entity * 0.4 + period * 0.2 + np.sin(entity + period) * 0.03,
