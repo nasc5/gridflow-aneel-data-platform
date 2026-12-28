@@ -5,11 +5,11 @@ within-sample association model, not a causal identification strategy.
 """
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
 import pandas as pd
-import math
 
 
 def two_way_fixed_effects(
