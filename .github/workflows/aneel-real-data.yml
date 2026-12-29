@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Check out GridFlow
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -65,7 +65,7 @@ jobs:
           fi
 
       - name: Check out SolarScope
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: nasc5/solarscope-statistical-modeling
           ref: main
