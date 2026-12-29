@@ -1,4 +1,4 @@
-# Empirical validation runbook — GridFlow
+# Empirical validation runbook : GridFlow
 
 ## Status and data boundary
 
