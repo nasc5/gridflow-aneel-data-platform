@@ -1,5 +1,7 @@
 # GridFlow — ANEEL Distributed Generation Data Platform
 
+[![Tests](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/tests.yml) [![Quality and security](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/quality.yml) [![CodeQL](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/codeql.yml)
+
 A reproducible data-engineering pipeline designed around public Brazilian distributed-generation data. The project demonstrates ingestion, normalization, historical snapshots, analytical outputs and optional S3 publishing.
 
 ## Pipeline
