@@ -35,3 +35,18 @@ The Compose service exposes the API on 127.0.0.1:8012. The pipeline runs separat
 Included sample data are synthetic fixtures for reproducible tests and must not be interpreted as official ANEEL observations. Real-data runs must record source URL, retrieval date, schema, checksum and transformation version. No AWS deployment is claimed.
 
 **Author:** Teresa Nascimento · Python · ETL · SQL · AWS · Energy Analytics
+
+
+## Automated real-data execution
+
+The workflow `.github/workflows/aneel-real-data.yml` downloads the general
+ANEEL MMGD resource from the public CKAN catalog (preferring Parquet, then ZIP
+or CSV), records the retrieval timestamp, source URL, byte count and SHA-256,
+normalizes the source and validates the resulting dataset. It then checks out
+SolarScope and runs its empirical profile against the real normalized data.
+
+The workflow runs weekly on Mondays at 05:00 Brasília time and can also be
+started manually from GitHub Actions. Reproducible outputs are uploaded as a
+14-day Actions artifact; the large raw public dataset is not committed to Git.
+The workflow uses GitHub-hosted Actions only and does not require AWS, paid APIs
+or external credentials.
