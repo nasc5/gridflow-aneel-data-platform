@@ -4,16 +4,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 8 * * 1"
-  push:
-    paths:
-      - ".github/workflows/aneel-real-data.yml"
-      - "projects/gridflow/scripts/**"
-      - "projects/gridflow/app/pipeline.py"
-      - "projects/gridflow/test_fetch_aneel.py"
-      - "projects/gridflow/test_archive_municipality_snapshot.py"
-      - "requirements.txt"
-      - "pyproject.toml"
-
 permissions:
   contents: write
 
