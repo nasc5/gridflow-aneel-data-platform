@@ -67,11 +67,47 @@ jobs:
           python -m pip install -r requirements.txt
           pip install -e .
 
-      - name: Run SolarScope expanding-window temporal backtest
+      - name: Run SolarScope descriptive analysis on real ANEEL data
         working-directory: solar
         run: |
-          python -m projects.solarscope.src.temporal_backtest \
+          python -m projects.solarscope.src.empirical_profile \
             --input ../projects/gridflow/data/processed/gd_projects.csv
+
+      - name: Run temporal backtest only when historical snapshots are sufficient
+        working-directory: solar
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          artifacts = Path("projects/solarscope/artifacts")
+          profile = json.loads((artifacts / "real_data_profile.json").read_text(encoding="utf-8"))
+          eligibility = profile["temporal_backtest"]
+
+          if eligibility["eligible"]:
+              subprocess.run([
+                  sys.executable,
+                  "-m",
+                  "projects.solarscope.src.temporal_backtest",
+                  "--input",
+                  "../projects/gridflow/data/processed/gd_projects.csv",
+              ], check=True)
+          else:
+              result = {
+                  "status": "skipped_insufficient_historical_snapshots",
+                  "months_available": eligibility["months_available"],
+                  "minimum_months_required": eligibility["minimum_months_required"],
+                  "reason": eligibility["reason"],
+                  "note": "No predictive performance is claimed from a single cross-sectional snapshot.",
+              }
+              (artifacts / "expanding_window_metrics.json").write_text(
+                  json.dumps(result, ensure_ascii=False, indent=2),
+                  encoding="utf-8",
+              )
+              print(json.dumps(result, ensure_ascii=False, indent=2))
+          PY
 
       - name: Upload reproducible run outputs
         uses: actions/upload-artifact@v4
@@ -81,7 +117,10 @@ jobs:
             projects/gridflow/data/raw/manifest.json
             projects/gridflow/data/processed/gd_projects.csv
             projects/gridflow/data/processed/quality_report.json
+            solar/projects/solarscope/artifacts/real_data_profile.json
+            solar/projects/solarscope/artifacts/real_data_state_summary.csv
+            solar/projects/solarscope/artifacts/real_data_municipality_summary.csv
             solar/projects/solarscope/artifacts/expanding_window_predictions.csv
             solar/projects/solarscope/artifacts/expanding_window_metrics.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
