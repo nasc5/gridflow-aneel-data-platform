@@ -7,7 +7,7 @@ import ssl
 import urllib.parse
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 PACKAGE = "relacao-de-empreendimentos-de-geracao-distribuida"
@@ -102,7 +102,7 @@ def main():
         "resource_name": resource.get("name"),
         "resource_url": resource.get("url"),
         "format": ext,
-        "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+        "retrieved_at_utc": datetime.now(UTC).isoformat(),
         "bytes": size,
         "sha256": digest,
     }
