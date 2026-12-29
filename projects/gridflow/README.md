@@ -47,3 +47,7 @@ a data original de conexão. Não há resultados empíricos alegados nesta etapa
 ## Econometria de dados em painel
 
 O módulo `projects/gridflow/app/panel_econometrics.py` estima regressões com efeitos fixos de município e período e erros-padrão clusterizados por município. É uma ferramenta exploratória de associação, não uma estratégia causal automática. Consulte `docs/PANEL_ECONOMETRICS_PROTOCOL.md` para hipóteses, limitações com poucos clusters e requisitos de preparação da base.
+
+## Proveniência e validação empírica
+
+Use `projects/gridflow/app/experiment_provenance.py` para gerar SHA-256 do arquivo de entrada e salvar manifestos de benchmark validados pelo contrato v1.0. O protocolo específico de dados, métricas, cortes de validação e limitações está em [EMPIRICAL_VALIDATION_RUNBOOK.md](../../docs/EMPIRICAL_VALIDATION_RUNBOOK.md). As regras de interoperabilidade entre os quatro projetos estão em [CROSS_PROJECT_BENCHMARK_INTEROPERABILITY.md](../../docs/CROSS_PROJECT_BENCHMARK_INTEROPERABILITY.md).
