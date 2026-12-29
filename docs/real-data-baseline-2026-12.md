@@ -95,3 +95,19 @@ The workflow artifact contains:
 - the empirical profile and explicit temporal-backtest eligibility result.
 
 The artifact is retained by GitHub Actions for 14 days. The large raw dataset is intentionally not committed to Git.
+
+
+## Persistent historical archive
+
+The successful workflow also committed a compact, privacy-safe monthly archive
+at `data/history/aneel_municipality_snapshots.csv`. Its first snapshot contains
+5,567 municipality-month rows for 2026-12. It stores project counts, installed
+capacity, source SHA-256 and retrieval timestamp; it does **not** store project
+IDs, names or personal identifiers. Repeated weekly downloads of an unchanged
+source file refresh neither the archive nor its commit history.
+
+As new ANEEL reference months become available, the workflow appends or
+refreshes that month's municipality aggregates. SolarScope reads this archive
+for future temporal validation. The current archive has one distinct month,
+so forecasting remains correctly disabled until the 39-month evaluation
+history is available.
