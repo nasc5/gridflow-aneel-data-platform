@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 8 * * 1"
+  push:
+    paths:
+      - ".github/workflows/aneel-real-data.yml"
+      - "projects/gridflow/scripts/archive_municipality_snapshot.py"
 permissions:
   contents: write
 
