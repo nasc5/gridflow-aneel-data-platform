@@ -21,7 +21,15 @@ pip install -e .
 pytest -q
 ```
 
-See `projects/gridflow/README.md` for the pipeline commands and data dictionary.
+Prepare the local database before starting the API:
+
+```bash
+python projects/gridflow/scripts/fetch_aneel.py
+python projects/gridflow/scripts/build_dataset.py
+docker compose up --build
+```
+
+The Compose service exposes the API on 127.0.0.1:8012. The pipeline runs separately and writes its database under projects/gridflow/data. See `projects/gridflow/README.md` for the data dictionary and manual execution details.
 
 ## Data integrity
 Included sample data are synthetic fixtures for reproducible tests and must not be interpreted as official ANEEL observations. Real-data runs must record source URL, retrieval date, schema, checksum and transformation version. No AWS deployment is claimed.
