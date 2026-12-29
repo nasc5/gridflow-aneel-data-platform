@@ -1,4 +1,4 @@
-# Threat model — GridFlow
+# Threat model : GridFlow
 
 ## Assets
 - Raw ANEEL downloads and their source metadata/checksums.
