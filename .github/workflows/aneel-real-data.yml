@@ -71,7 +71,8 @@ jobs:
         working-directory: solar
         run: |
           python -m projects.solarscope.src.empirical_profile \
-            --input ../projects/gridflow/data/processed/gd_projects.csv
+            --input ../projects/gridflow/data/processed/gd_projects.csv \\
+            --source-manifest ../projects/gridflow/data/raw/manifest.json
 
       - name: Run temporal backtest only when historical snapshots are sufficient
         working-directory: solar
