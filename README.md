@@ -57,3 +57,7 @@ small archive enables future temporal validation without committing the
 Reproducible outputs are also uploaded as a 14-day Actions artifact. The
 workflow uses GitHub-hosted Actions only and does not require AWS, paid APIs
 or external credentials.
+
+
+Latest real-data baseline: [December 2026 empirical report](docs/real-data-baseline-2026-12.md).  
+Persistent aggregate history: [municipality-month snapshot archive](data/history/aneel_municipality_snapshots.csv).
