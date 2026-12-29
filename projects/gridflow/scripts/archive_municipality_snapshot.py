@@ -108,6 +108,9 @@ def archive_snapshot(
     result = {
         "archive_path": str(output),
         "snapshot_reference_month": str(snapshot["reference_month"].iloc[0])[:7],
+        "snapshot_reference_months": sorted(
+            snapshot["reference_month"].str[:7].unique().tolist()
+        ),
         "municipality_snapshot_rows": len(snapshot),
         "archived_months": combined["reference_month"].nunique(),
         "archive_rows": len(combined),
