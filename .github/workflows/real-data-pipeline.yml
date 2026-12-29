@@ -1,0 +1,87 @@
+name: Real ANEEL data pipeline and SolarScope backtest
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every Monday at 05:00 in Brazil (UTC-3).
+    - cron: "0 8 * * 1"
+  push:
+    paths:
+      - ".github/workflows/real-data-pipeline.yml"
+      - "projects/gridflow/scripts/**"
+      - "projects/gridflow/app/pipeline.py"
+      - "requirements.txt"
+      - "pyproject.toml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: real-aneel-pipeline
+  cancel-in-progress: false
+
+jobs:
+  collect-and-analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out GridFlow
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install GridFlow dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Run GridFlow automated tests
+        run: pytest -q
+
+      - name: Download the current public ANEEL dataset
+        run: python projects/gridflow/scripts/fetch_aneel.py
+
+      - name: Normalize and validate the real dataset
+        run: |
+          python projects/gridflow/scripts/build_dataset.py
+          test -s projects/gridflow/data/processed/gd_projects.csv
+          test -s projects/gridflow/data/processed/quality_report.json
+          test -s projects/gridflow/data/raw/manifest.json
+
+      - name: Check out SolarScope
+        uses: actions/checkout@v4
+        with:
+          repository: nasc5/solarscope-statistical-modeling
+          ref: main
+          path: solar
+
+      - name: Install SolarScope dependencies
+        working-directory: solar
+        run: |
+          python -m pip install -r requirements.txt
+          pip install -e .
+
+      - name: Run SolarScope expanding-window temporal backtest
+        working-directory: solar
+        run: |
+          python -m projects.solarscope.src.temporal_backtest \
+            --input ../projects/gridflow/data/processed/gd_projects.csv
+
+      - name: Publish run outputs as a GitHub Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aneel-real-data-and-solarscope-results
+          path: |
+            projects/gridflow/data/raw/manifest.json
+            projects/gridflow/data/processed/gd_projects.csv
+            projects/gridflow/data/processed/quality_report.json
+            solar/projects/solarscope/artifacts/expanding_window_predictions.csv
+            solar/projects/solarscope/artifacts/expanding_window_metrics.json
+          if-no-files-found: error
+          retention-days: 14
