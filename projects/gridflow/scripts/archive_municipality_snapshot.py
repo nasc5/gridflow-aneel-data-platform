@@ -71,9 +71,30 @@ def archive_snapshot(
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
-        previous = pd.read_csv(output, dtype={"state": "string", "municipality": "string"})
-        combined = pd.concat([previous, snapshot], ignore_index=True)
-        combined = combined.drop_duplicates(KEYS, keep="last")
+        previous = pd.read_csv(
+            output, dtype={"state": "string", "municipality": "string"}
+        )
+        previous_hashes = (
+            previous.groupby("reference_month")["source_sha256"].first().to_dict()
+        )
+        changed_months = {
+            month
+            for month in snapshot["reference_month"].unique()
+            if previous_hashes.get(month)
+            != snapshot.loc[
+                snapshot["reference_month"].eq(month), "source_sha256"
+            ].iloc[0]
+        }
+        if changed_months:
+            previous = previous.loc[
+                ~previous["reference_month"].isin(changed_months)
+            ]
+            new_rows = snapshot.loc[
+                snapshot["reference_month"].isin(changed_months)
+            ]
+            combined = pd.concat([previous, new_rows], ignore_index=True)
+        else:
+            combined = previous
     else:
         combined = snapshot
 
