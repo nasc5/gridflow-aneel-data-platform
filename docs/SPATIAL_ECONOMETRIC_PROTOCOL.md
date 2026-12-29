@@ -18,7 +18,7 @@ Do not publish municipality-level maps unless geographic coordinates or validate
 
 ## 3. Concentration and inequality
 
-For HHI, define the market/territorial unit, category shares and denominator. State whether the index is reported on a 0–1 or 0–10,000 scale. Handle zero totals explicitly and do not calculate shares from negative or invalid capacity values.
+For HHI, define the market/territorial unit, category shares and denominator. State whether the index is reported on a 0-1 or 0-10,000 scale. Handle zero totals explicitly and do not calculate shares from negative or invalid capacity values.
 
 Where useful, complement HHI with concentration ratios or distributional summaries. These describe concentration, not its causes.
 
@@ -26,7 +26,7 @@ Where useful, complement HHI with concentration ratios or distributional summari
 
 Document the spatial weights matrix (contiguity, distance or k-nearest neighbours), row-standardization, islands, disconnected components and treatment of missing municipalities. The weights matrix must match the ordering of observations.
 
-For global Moran's I, report the variable transformation, weights definition, permutation count, random seed, null hypothesis and p-value method. For local Moran/LISA, report local statistic, quadrant/classification rule, permutation inference and multiple-testing correction. Apply a stated correction such as Benjamini–Hochberg across the declared family of local tests. A significant local statistic is evidence of spatial association under the specified weights, not a causal mechanism.
+For global Moran's I, report the variable transformation, weights definition, permutation count, random seed, null hypothesis and p-value method. For local Moran/LISA, report local statistic, quadrant/classification rule, permutation inference and multiple-testing correction. Apply a stated correction such as Benjamini-Hochberg across the declared family of local tests. A significant local statistic is evidence of spatial association under the specified weights, not a causal mechanism.
 
 ## 5. Panel and fixed-effects models
 
