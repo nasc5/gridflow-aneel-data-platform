@@ -12,7 +12,7 @@ ALIASES={
  "reference_month":["AnmPeriodoReferencia","reference_month","periodo_referencia"],
  "source":["DscFonteGeracao","source","fontegeracao"],
  "technology":["SigTipoGeracao","technology","tipogeracao"],
- "capacity_kw":["MdaPotenciaInstaladakW","MdaPotenciaInstaladaKW","capacity_kw","potenciainstalada"],
+ "capacity_kw":["MdaPotenciaInstaladakW","MdaPotenciaInstaladaKW","MdaPotenciaInstalada","capacity_kw","potenciainstalada"],
  "municipality":["NomMunicipio","municipality","municipio"],
  "state":["SigUF","state","uf"],
  "distributor":["SigAgente","NomAgente","distributor","distribuidora"],
