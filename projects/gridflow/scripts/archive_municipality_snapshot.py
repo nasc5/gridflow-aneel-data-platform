@@ -108,9 +108,9 @@ def archive_snapshot(
     result = {
         "archive_path": str(output),
         "snapshot_reference_month": str(snapshot["reference_month"].iloc[0])[:7],
-        "municipality_snapshot_rows": int(len(snapshot)),
-        "archived_months": int(combined["reference_month"].nunique()),
-        "archive_rows": int(len(combined)),
+        "municipality_snapshot_rows": len(snapshot),
+        "archived_months": combined["reference_month"].nunique(),
+        "archive_rows": len(combined),
         "source_sha256": manifest["sha256"],
         "personal_identifiers_stored": False,
     }
