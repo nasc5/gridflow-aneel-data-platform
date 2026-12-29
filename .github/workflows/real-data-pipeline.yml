@@ -10,6 +10,7 @@ on:
       - ".github/workflows/real-data-pipeline.yml"
       - "projects/gridflow/scripts/**"
       - "projects/gridflow/app/pipeline.py"
+      - "projects/gridflow/test_fetch_aneel.py"
       - "requirements.txt"
       - "pyproject.toml"
 
