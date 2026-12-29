@@ -1,53 +1,37 @@
-# GridFlow — pipeline ANEEL
+# GridFlow: módulo de coleta e análise
 
-Pipeline para descoberta de recursos no catálogo CKAN da ANEEL, download, normalização, validação, preservação de snapshots mensais e serving local em SQLite.
+Este módulo reúne as rotinas de descoberta, download, normalização e validação dos dados de micro e minigeração distribuída da ANEEL. Também mantém snapshots mensais e disponibiliza indicadores agregados por meio de uma API local com SQLite.
 
 ## Execução
+
 ```bash
 python projects/gridflow/scripts/fetch_aneel.py
 python projects/gridflow/scripts/build_dataset.py
 uvicorn projects.gridflow.app.main:app --reload --port 8012
 ```
-API: `GET /health`, `GET /summary`, `GET /municipalities?state=PB`.
+
+A API possui os endpoints `GET /health`, `GET /summary` e `GET /municipalities?state=PB`.
 
 ## Interpretação dos dados
-`AnmPeriodoReferencia` identifica o mês de referência do snapshot, não a data original de conexão. A chave empreendimento+mês é preservada para histórico. A API agrega o snapshot mais recente. O pipeline não estima consumo nem faturamento, pois essas variáveis não estão no conjunto principal.
 
+O campo `AnmPeriodoReferencia` identifica o mês de referência do snapshot publicado. Não representa necessariamente a data original de conexão. A chave empreendimento e mês é preservada no histórico, enquanto a API resume o snapshot mais recente.
 
-## Módulo de análise espacial
+A base principal não contém informações suficientes para estimar consumo ou faturamento. Potência instalada não deve ser interpretada como geração efetiva.
 
-O módulo projects/gridflow/app/spatial_analysis.py implementa:
-- Moran global com teste de permutação.
-- Moran local (LISA exploratório), quadrantes espaciais e ajuste de Benjamini-Hochberg.
-- Índice Herfindahl-Hirschman (HHI) e versão normalizada para concentração territorial.
+## Análise espacial
 
-As coordenadas municipais devem vir de uma fonte geográfica documentada e ser
-associadas preferencialmente por código oficial do município. Não são inferidas
-pelo nome. Para longitude/latitude, reprojete para um CRS métrico apropriado
-antes de calcular vizinhanças euclidianas. Faça análise de sensibilidade ao
-número de vizinhos e à definição da matriz espacial.
+O módulo `projects/gridflow/app/spatial_analysis.py` contém funções para calcular Moran global com teste de permutação, Moran local (LISA exploratório), quadrantes espaciais e medidas de concentração territorial, incluindo o HHI.
 
-Exemplo:
+As coordenadas devem vir de uma fonte geográfica documentada e ser associadas pelo código oficial do município sempre que possível. Para cálculos de distância, utilize um sistema de referência projetado adequado à região. Os resultados dependem da matriz de vizinhança e do número de vizinhos escolhidos.
 
-```python
-from projects.gridflow.app.spatial_analysis import morans_i, local_morans_i
+Essas análises descrevem padrões espaciais e não demonstram causalidade. Consulte `docs/SPATIAL_ANALYSIS_PROTOCOL.md` antes de interpretar os indicadores. Não há resultados empíricos alegados para essas rotinas sem uma execução documentada em dados apropriados.
 
-global_result = morans_i(capacity_by_municipality, projected_coordinates)
-local_result = local_morans_i(
-    capacity_by_municipality, projected_coordinates, municipality_codes
-)
-```
+## Econometria em painel
 
-Os resultados são exploratórios e não demonstram causalidade. Consulte
-docs/SPATIAL_ANALYSIS_PROTOCOL.md. Capacidade instalada não equivale a geração,
-consumo ou acesso domiciliar; o mês de referência é o snapshot publicado, não
-a data original de conexão. Não há resultados empíricos alegados nesta etapa.
+O módulo `projects/gridflow/app/panel_econometrics.py` estima regressões com efeitos fixos de município e período e erros-padrão clusterizados por município. Os resultados devem ser interpretados como associações condicionais. O procedimento não transforma, por si só, uma análise observacional em uma estratégia causal.
 
+As hipóteses, os cuidados com poucos clusters e os requisitos de preparação estão em `docs/PANEL_ECONOMETRICS_PROTOCOL.md`.
 
-## Econometria de dados em painel
+## Proveniência
 
-O módulo `projects/gridflow/app/panel_econometrics.py` estima regressões com efeitos fixos de município e período e erros-padrão clusterizados por município. É uma ferramenta exploratória de associação, não uma estratégia causal automática. Consulte `docs/PANEL_ECONOMETRICS_PROTOCOL.md` para hipóteses, limitações com poucos clusters e requisitos de preparação da base.
-
-## Proveniência e validação empírica
-
-Use `projects/gridflow/app/experiment_provenance.py` para gerar SHA-256 do arquivo de entrada e salvar manifestos de benchmark validados pelo contrato v1.0. O protocolo específico de dados, métricas, cortes de validação e limitações está em [EMPIRICAL_VALIDATION_RUNBOOK.md](../../docs/EMPIRICAL_VALIDATION_RUNBOOK.md). As regras de interoperabilidade entre os quatro projetos estão em [CROSS_PROJECT_BENCHMARK_INTEROPERABILITY.md](../../docs/CROSS_PROJECT_BENCHMARK_INTEROPERABILITY.md).
+O módulo `projects/gridflow/app/experiment_provenance.py` calcula o SHA-256 do arquivo de entrada e gera manifestos de benchmark validados pelo contrato v1.0. Os critérios de avaliação estão em [EMPIRICAL_VALIDATION_RUNBOOK.md](../../docs/EMPIRICAL_VALIDATION_RUNBOOK.md).
