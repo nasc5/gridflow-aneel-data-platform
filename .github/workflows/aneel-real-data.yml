@@ -47,6 +47,8 @@ jobs:
 
       - name: Archive privacy-safe municipality snapshot in Git
         run: |
+          git fetch origin main
+          git reset --hard origin/main
           python projects/gridflow/scripts/archive_municipality_snapshot.py \
             --input projects/gridflow/data/processed/gd_projects.csv \
             --manifest projects/gridflow/data/raw/manifest.json
@@ -55,7 +57,7 @@ jobs:
           git add data/history/aneel_municipality_snapshots.csv
           if ! git diff --cached --quiet; then
             git commit -m "Archive ANEEL municipality snapshot"
-            git push
+            git push origin HEAD:main
           fi
 
       - name: Check out SolarScope
