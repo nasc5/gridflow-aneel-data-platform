@@ -1,6 +1,6 @@
 # Real ANEEL MMGD baseline — December 2026
 
-**Execution:** GitHub Actions run [#52576559754](https://github.com/nasc5/gridflow-aneel-data-platform/actions/runs/52574396235)  
+**Execution:** GitHub Actions run [#52576559754](https://github.com/nasc5/gridflow-aneel-data-platform/actions/runs/52576559754)  
 **Collection timestamp:** 2026-12-29 17:38:00 UTC  
 **Reference month in source:** 2026-12  
 **Source:** [ANEEL — Relação de empreendimentos de Mini e Micro Geração Distribuída](https://dadosabertos.aneel.gov.br/dataset/relacao-de-empreendimentos-de-geracao-distribuida)  
