@@ -10,11 +10,12 @@ on:
       - "projects/gridflow/scripts/**"
       - "projects/gridflow/app/pipeline.py"
       - "projects/gridflow/test_fetch_aneel.py"
+      - "projects/gridflow/test_archive_municipality_snapshot.py"
       - "requirements.txt"
       - "pyproject.toml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: aneel-real-data-pipeline
@@ -54,6 +55,19 @@ jobs:
           test -s projects/gridflow/data/processed/quality_report.json
           test -s projects/gridflow/data/raw/manifest.json
 
+      - name: Archive privacy-safe municipality snapshot in Git
+        run: |
+          python projects/gridflow/scripts/archive_municipality_snapshot.py \
+            --input projects/gridflow/data/processed/gd_projects.csv \
+            --manifest projects/gridflow/data/raw/manifest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history/aneel_municipality_snapshots.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive ANEEL municipality snapshot"
+            git push
+          fi
+
       - name: Check out SolarScope
         uses: actions/checkout@v4
         with:
@@ -72,7 +86,8 @@ jobs:
         run: |
           python -m projects.solarscope.src.empirical_profile \
             --input ../projects/gridflow/data/processed/gd_projects.csv \
-            --source-manifest ../projects/gridflow/data/raw/manifest.json
+            --source-manifest ../projects/gridflow/data/raw/manifest.json \\
+            --history-input ../data/history/aneel_municipality_snapshots.csv
 
       - name: Run temporal backtest only when historical snapshots are sufficient
         working-directory: solar
@@ -93,7 +108,7 @@ jobs:
                   "-m",
                   "projects.solarscope.src.temporal_backtest",
                   "--input",
-                  "../projects/gridflow/data/processed/gd_projects.csv",
+                  "../data/history/aneel_municipality_snapshots.csv",
               ], check=True)
           else:
               result = {
@@ -118,6 +133,7 @@ jobs:
             projects/gridflow/data/raw/manifest.json
             projects/gridflow/data/processed/gd_projects.csv
             projects/gridflow/data/processed/quality_report.json
+            data/history/aneel_municipality_snapshots.csv
             solar/projects/solarscope/artifacts/real_data_profile.json
             solar/projects/solarscope/artifacts/real_data_state_summary.csv
             solar/projects/solarscope/artifacts/real_data_municipality_summary.csv
