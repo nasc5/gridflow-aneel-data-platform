@@ -46,7 +46,14 @@ normalizes the source and validates the resulting dataset. It then checks out
 SolarScope and runs its empirical profile against the real normalized data.
 
 The workflow runs weekly on Mondays at 05:00 Brasília time and can also be
-started manually from GitHub Actions. Reproducible outputs are uploaded as a
-14-day Actions artifact; the large raw public dataset is not committed to Git.
-The workflow uses GitHub-hosted Actions only and does not require AWS, paid APIs
+started manually from GitHub Actions. It stores a compact monthly history at
+`data/history/aneel_municipality_snapshots.csv`, aggregated by municipality,
+with project counts, installed capacity, source hash and retrieval timestamp.
+It never stores project identifiers or personal identifiers in this archive,
+and it replaces a month's snapshot only when the source file changes. This
+small archive enables future temporal validation without committing the
+112 MB source file.
+
+Reproducible outputs are also uploaded as a 14-day Actions artifact. The
+workflow uses GitHub-hosted Actions only and does not require AWS, paid APIs
 or external credentials.
