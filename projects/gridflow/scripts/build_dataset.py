@@ -16,7 +16,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", default=None)
     args = parser.parse_args()
-    source = Path(args.input) if args.input else ROOT / "data/raw/aneel_gd.csv"
+    if args.input:
+        source = Path(args.input)
+    else:
+        parquet_source = ROOT / "data/raw/aneel_gd.parquet"
+        csv_source = ROOT / "data/raw/aneel_gd.csv"
+        source = parquet_source if parquet_source.exists() else csv_source
     if not source.exists():
         raise SystemExit(
             f"Arquivo não encontrado: {source}. Execute fetch_aneel.py ou informe --input."
