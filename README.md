@@ -1,32 +1,36 @@
-# GridFlow — ANEEL Distributed Generation Data Platform
+# GridFlow: dados de geração distribuída da ANEEL
 
-[**Open the live interactive demo**](https://nasc5.github.io/gridflow-aneel-data-platform/) · Free GitHub Pages static demonstration.
+[Demonstração no navegador](https://nasc5.github.io/gridflow-aneel-data-platform/)
 
+[![Testes](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/tests.yml) [![Qualidade e segurança](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/quality.yml) [![CodeQL](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/codeql.yml)
 
-[![Tests](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/tests.yml) [![Quality and security](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/quality.yml) [![CodeQL](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/nasc5/gridflow-aneel-data-platform/actions/workflows/codeql.yml)
+O GridFlow coleta e organiza dados públicos de micro e minigeração distribuída da ANEEL. O fluxo localiza o arquivo no catálogo CKAN, faz o download, normaliza os campos e verifica a estrutura antes de disponibilizar os dados para análise.
 
-A reproducible data-engineering pipeline designed around public Brazilian distributed-generation data. The project demonstrates ingestion, normalization, historical snapshots, analytical outputs and optional S3 publishing.
+A aplicação também reúne indicadores por estado e município e mantém um histórico mensal agregado. O histórico registra quantidade de projetos e potência instalada, sem guardar identificadores individuais.
 
-## Pipeline
-1. Retrieve the public ANEEL dataset using the documented source configuration.
-2. Preserve reference-month snapshots instead of treating a monthly snapshot as an installation date.
-3. Normalize fields and build a curated analytical dataset.
-4. Expose aggregate indicators through a FastAPI service.
-5. Optionally publish curated outputs to S3 when AWS credentials are configured.
+## Etapas do fluxo
 
-## Run locally
-Use Python 3.11+.
+1. Consulta o catálogo público da ANEEL e identifica o recurso disponível.
+2. Faz o download, priorizando Parquet e utilizando ZIP ou CSV quando necessário.
+3. Normaliza os campos e verifica o contrato dos dados.
+4. Registra URL de origem, data da coleta, tamanho do arquivo e SHA-256.
+5. Gera os indicadores e atualiza o histórico agregado por município e mês.
+6. Executa o perfil empírico do SolarScope sobre os dados reais normalizados.
+
+## Execução local
+
+Requer Python 3.11 ou superior.
 
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
+# Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 pip install -e .
 pytest -q
 ```
 
-Prepare the local database before starting the API:
+Para preparar os dados e iniciar a API:
 
 ```bash
 python projects/gridflow/scripts/fetch_aneel.py
@@ -34,35 +38,22 @@ python projects/gridflow/scripts/build_dataset.py
 docker compose up --build
 ```
 
-The Compose service exposes the API on 127.0.0.1:8012. The pipeline runs separately and writes its database under projects/gridflow/data. See `projects/gridflow/README.md` for the data dictionary and manual execution details.
+A API local fica disponível na porta 8012. O pipeline de coleta é executado separadamente. Consulte [a documentação do módulo](projects/gridflow/README.md) para conhecer os campos, os comandos e as rotinas de análise.
 
-## Data integrity
-Included sample data are synthetic fixtures for reproducible tests and must not be interpreted as official ANEEL observations. Real-data runs must record source URL, retrieval date, schema, checksum and transformation version. No AWS deployment is claimed.
+## Coleta automática
 
-**Author:** Teresa Nascimento · Python · ETL · SQL · AWS · Energy Analytics
+O workflow `.github/workflows/aneel-real-data.yml` executa a coleta semanalmente, às segundas-feiras, às 05h no horário de Brasília. Também pode ser iniciado manualmente pela aba Actions.
 
+Os arquivos normalizados e os relatórios da execução são guardados como artefatos do GitHub Actions por 14 dias. O histórico persistente fica em `data/history/aneel_municipality_snapshots.csv`. Ele contém agregados por município e mês, quantidade de projetos, potência instalada, hash da fonte e horário da coleta. Não inclui identificadores de projetos nem dados pessoais.
 
-## Automated real-data execution
+A rotina utiliza os runners hospedados pelo GitHub. Não depende de AWS ou de credenciais de serviços pagos.
 
-The workflow `.github/workflows/aneel-real-data.yml` downloads the general
-ANEEL MMGD resource from the public CKAN catalog (preferring Parquet, then ZIP
-or CSV), records the retrieval timestamp, source URL, byte count and SHA-256,
-normalizes the source and validates the resulting dataset. It then checks out
-SolarScope and runs its empirical profile against the real normalized data.
+## Dados e interpretação
 
-The workflow runs weekly on Mondays at 05:00 Brasília time and can also be
-started manually from GitHub Actions. It stores a compact monthly history at
-`data/history/aneel_municipality_snapshots.csv`, aggregated by municipality,
-with project counts, installed capacity, source hash and retrieval timestamp.
-It never stores project identifiers or personal identifiers in this archive,
-and it replaces a month's snapshot only when the source file changes. This
-small archive enables future temporal validation without committing the
-112 MB source file.
+Os arquivos de exemplo usados nos testes são sintéticos e não devem ser tratados como observações oficiais da ANEEL. As coletas reais registram a origem e o checksum do arquivo.
 
-Reproducible outputs are also uploaded as a 14-day Actions artifact. The
-workflow uses GitHub-hosted Actions only and does not require AWS, paid APIs
-or external credentials.
+O campo `AnmPeriodoReferencia` indica o mês do snapshot publicado. Não informa, necessariamente, a data em que cada sistema foi conectado. A potência instalada não equivale à energia efetivamente gerada, ao consumo ou ao faturamento.
 
+O relatório da coleta real de dezembro de 2026 está em [docs/real-data-baseline-2026-12.md](docs/real-data-baseline-2026-12.md). O histórico agregado pode ser consultado em [data/history/aneel_municipality_snapshots.csv](data/history/aneel_municipality_snapshots.csv).
 
-Latest real-data baseline: [December 2026 empirical report](docs/real-data-baseline-2026-12.md).  
-Persistent aggregate history: [municipality-month snapshot archive](data/history/aneel_municipality_snapshots.csv).
+**Autora:** Teresa Nascimento
